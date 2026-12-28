@@ -221,14 +221,14 @@
       '</div>';
   }
 
-  /* ---------- GitHub 本周新星 ---------- */
+  /* ---------- GitHub 本周新星（构建期快照，前端直接渲染） ---------- */
   var GH_FALLBACK = [
-    { full_name: 'ollama/ollama', html_url: 'https://github.com/ollama/ollama', description: '在本地一键运行各类大语言模型的工具。', language: 'Go' },
-    { full_name: 'langgenius/dify', html_url: 'https://github.com/langgenius/dify', description: '开源的大模型应用与智能体开发平台。', language: 'TypeScript' },
-    { full_name: 'n8n-io/n8n', html_url: 'https://github.com/n8n-io/n8n', description: '可视化工作流自动化工具，支持大量应用集成。', language: 'TypeScript' },
-    { full_name: 'open-webui/open-webui', html_url: 'https://github.com/open-webui/open-webui', description: '界面友好的自托管 AI 对话与知识库前端。', language: 'Svelte' },
-    { full_name: 'microsoft/markitdown', html_url: 'https://github.com/microsoft/markitdown', description: '把各类文档转换为 Markdown 的 Python 工具。', language: 'Python' },
-    { full_name: 'supabase/supabase', html_url: 'https://github.com/supabase/supabase', description: '基于 Postgres 的开源后端与数据库平台。', language: 'TypeScript' }
+    { full_name: 'ollama/ollama', html_url: 'https://github.com/ollama/ollama', description: '在本地一键运行各类大语言模型的工具。', language: 'Go', stargazers_count: 0 },
+    { full_name: 'langgenius/dify', html_url: 'https://github.com/langgenius/dify', description: '开源的大模型应用与智能体开发平台。', language: 'TypeScript', stargazers_count: 0 },
+    { full_name: 'n8n-io/n8n', html_url: 'https://github.com/n8n-io/n8n', description: '可视化工作流自动化工具，支持大量应用集成。', language: 'TypeScript', stargazers_count: 0 },
+    { full_name: 'open-webui/open-webui', html_url: 'https://github.com/open-webui/open-webui', description: '界面友好的自托管 AI 对话与知识库前端。', language: 'Svelte', stargazers_count: 0 },
+    { full_name: 'microsoft/markitdown', html_url: 'https://github.com/microsoft/markitdown', description: '把各类文档转换为 Markdown 的 Python 工具。', language: 'Python', stargazers_count: 0 },
+    { full_name: 'supabase/supabase', html_url: 'https://github.com/supabase/supabase', description: '基于 Postgres 的开源后端与数据库平台。', language: 'TypeScript', stargazers_count: 0 }
   ];
   var LANG_COLORS = {
     JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572A5', Go: '#00ADD8', Rust: '#dea584',
@@ -236,17 +236,16 @@
     CSS: '#563d7c', Vue: '#41b883', Svelte: '#ff3e00', Ruby: '#701516', PHP: '#4F5D95', Kotlin: '#A97BFF',
     Swift: '#F05138', Dart: '#00B4AB', 'Jupyter Notebook': '#DA5B0B', MDX: '#fcb32c'
   };
-  var GH_CACHE_KEY = 'shenji_gh_v1';
-  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function fmtStars(n) {
     n = Number(n) || 0;
+    if (!n) return '';
     if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
     return String(n);
   }
   function ghItemHtml(repo, i) {
     var lang = repo.language || '其他';
     var color = LANG_COLORS[lang] || '#8b8b8b';
-    var stars = (typeof repo.stargazers_count === 'number')
+    var stars = fmtStars(repo.stargazers_count)
       ? '<span class="gh-stat">★ ' + fmtStars(repo.stargazers_count) + '</span>' : '';
     var desc = repo.description || '暂无简介';
     return '<li class="gh-item">' +
@@ -260,71 +259,28 @@
         '</div>' +
       '</div></li>';
   }
-  function renderGithub(items, isFallback) {
+  function renderGithub(items, isFallback, fetchedAt) {
     $all('[data-gh-board]').forEach(function (board) {
       var limit = parseInt(board.getAttribute('data-limit') || '12', 10);
-      var html = isFallback ? '<li class="gh-fallback-note">GitHub 接口暂时无法访问（可能触发频率限制或网络受限），以下为编辑精选的常用开源项目，点击可直达仓库。</li>' : '';
+      var html = isFallback ? '<li class="gh-fallback-note">构建时未能获取 GitHub 实时数据，以下为编辑精选的常用开源项目，点击可直达仓库。</li>' : '';
       html += items.slice(0, limit).map(ghItemHtml).join('');
       board.innerHTML = html;
     });
     $all('[data-gh-note]').forEach(function (n) {
       n.textContent = isFallback
-        ? '实时接口暂不可用 · 当前显示编辑精选'
-        : ('近 7 天新建仓库按 Star 排序 · 更新于 ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }));
+        ? '快照获取失败 · 当前显示编辑精选'
+        : ('近 7 天新建仓库按 Star 排序 · 构建快照 ' + (fetchedAt || ''));
     });
     $all('[data-gh-refresh]').forEach(function (b) { b.classList.remove('is-loading'); });
   }
-  function loadGithub(force) {
-    var boards = $all('[data-gh-board]');
-    if (!boards.length) return;
-    if (!force) {
-      try {
-        var cached = JSON.parse(sessionStorage.getItem(GH_CACHE_KEY) || 'null');
-        if (cached && cached.t && (Date.now() - cached.t) < 10 * 60 * 1000 && Array.isArray(cached.items) && cached.items.length) {
-          renderGithub(cached.items, false);
-          return;
-        }
-      } catch (err) { /* ignore */ }
-    }
-    boards.forEach(function (b) { b.innerHTML = '<li class="gh-loading">正在获取 GitHub 本周新星…</li>'; });
-    $all('[data-gh-refresh]').forEach(function (b) { b.classList.add('is-loading'); });
-
-    var d = new Date(Date.now() - 7 * 86400000);
-    var since = d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
-    var url = 'https://api.github.com/search/repositories?q=created:%3E' + since + '&sort=stars&order=desc&per_page=12';
-    var ctrl = window.AbortController ? new AbortController() : null;
-    var timedOut = false;
-    var timer = setTimeout(function () { timedOut = true; if (ctrl) ctrl.abort(); }, 5000);
-
-    fetch(url, { headers: { 'Accept': 'application/vnd.github+json' }, signal: ctrl ? ctrl.signal : undefined })
-      .then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      })
-      .then(function (data) {
-        clearTimeout(timer);
-        var raw = (data && Array.isArray(data.items) ? data.items : []);
-        // 简单的内容过滤：跳过描述为空或含明显不适宜词的仓库，保持榜单干净
-        var BLOCK = /(^|[^a-z])(nsfw|porn|porno|sex|sexual|xxx|hentai|onlyfans|escort|casino|gambling|betting|keygen)([^a-z]|$)/i;
-        var items = raw.filter(function (r) {
-          var text = String(r.full_name || '') + ' ' + String(r.description || '');
-          if (!String(r.description || '').trim()) return false;
-          return !BLOCK.test(text.toLowerCase());
-        }).slice(0, 12);
-        if (!items.length) throw new Error('empty');
-        try { sessionStorage.setItem(GH_CACHE_KEY, JSON.stringify({ t: Date.now(), items: items })); } catch (err) { /* ignore */ }
-        renderGithub(items, false);
-      })
-      .catch(function () {
-        clearTimeout(timer);
-        renderGithub(GH_FALLBACK, true);
-      });
-  }
+  var ghData = window.SITE_GH || { fallback: true, fetchedAt: '', items: GH_FALLBACK };
+  var ghItems = (ghData && Array.isArray(ghData.items) && ghData.items.length) ? ghData.items : GH_FALLBACK;
+  var ghIsFallback = !(ghData && ghData.fallback === false) || ghItems === GH_FALLBACK;
+  renderGithub(ghItems, ghIsFallback, ghData.fetchedAt);
   doc.addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('[data-gh-refresh]') : null;
-    if (btn) loadGithub(true);
+    if (btn) renderGithub(ghItems, ghIsFallback, ghData.fetchedAt);
   });
-  loadGithub(false);
 
   /* ---------- 全部文章筛选 ---------- */
   var archiveFilter = $('archiveFilter');

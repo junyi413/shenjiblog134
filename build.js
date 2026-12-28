@@ -30,6 +30,51 @@ function today() {
   const d = new Date(); const p = n => String(n).padStart(2, '0');
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 }
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+// ---------------- GitHub 热榜：构建期快照 ----------------
+// 构建时拉取一次 GitHub 搜索接口并烤进静态页面；拉取失败则回退到编辑精选，保证构建不中断。
+const GH_FALLBACK = [
+  { full_name: 'ollama/ollama', html_url: 'https://github.com/ollama/ollama', description: '在本地一键运行各类大语言模型的工具。', language: 'Go', stargazers_count: 0 },
+  { full_name: 'langgenius/dify', html_url: 'https://github.com/langgenius/dify', description: '开源的大模型应用与智能体开发平台。', language: 'TypeScript', stargazers_count: 0 },
+  { full_name: 'n8n-io/n8n', html_url: 'https://github.com/n8n-io/n8n', description: '可视化工作流自动化工具，支持大量应用集成。', language: 'TypeScript', stargazers_count: 0 },
+  { full_name: 'open-webui/open-webui', html_url: 'https://github.com/open-webui/open-webui', description: '界面友好的自托管 AI 对话与知识库前端。', language: 'Svelte', stargazers_count: 0 },
+  { full_name: 'microsoft/markitdown', html_url: 'https://github.com/microsoft/markitdown', description: '把各类文档转换为 Markdown 的 Python 工具。', language: 'Python', stargazers_count: 0 },
+  { full_name: 'supabase/supabase', html_url: 'https://github.com/supabase/supabase', description: '基于 Postgres 的开源后端与数据库平台。', language: 'TypeScript', stargazers_count: 0 }
+];
+const GH_BLOCK = /(^|[^a-z])(nsfw|porn|porno|sex|sexual|xxx|hentai|onlyfans|escort|casino|gambling|betting|keygen)([^a-z]|$)/i;
+function filterGhRepos(raw) {
+  return (Array.isArray(raw) ? raw : [])
+    .filter(r => {
+      const text = String(r.full_name || '') + ' ' + String(r.description || '');
+      if (!String(r.description || '').trim()) return false;
+      return !GH_BLOCK.test(text.toLowerCase());
+    })
+    .slice(0, 12)
+    .map(r => ({
+      full_name: r.full_name, html_url: r.html_url, description: r.description,
+      language: r.language, stargazers_count: r.stargazers_count
+    }));
+}
+async function fetchGhSnapshot() {
+  try {
+    const d = new Date(Date.now() - 7 * 86400000);
+    const since = d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+    const headers = { 'Accept': 'application/vnd.github+json', 'User-Agent': 'shenji-blog' };
+    if (process.env.GITHUB_TOKEN) headers.Authorization = 'Bearer ' + process.env.GITHUB_TOKEN;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    const resp = await fetch('https://api.github.com/search/repositories?q=created:>' + since + '&sort=stars&order=desc&per_page=12', { headers, signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    const items = filterGhRepos(data && Array.isArray(data.items) ? data.items : []);
+    if (!items.length) throw new Error('empty');
+    return { fallback: false, fetchedAt: today(), items };
+  } catch (e) {
+    return { fallback: true, fetchedAt: today(), items: GH_FALLBACK };
+  }
+}
 
 // ---------------- 读取数据 ----------------
 const site = JSON.parse(read(path.join(root, 'content', 'site.json')));
@@ -367,7 +412,7 @@ function buildPage(title, desc, rp, canonicalPath, ogType, active, bodyClass, ma
   const footer = getFooter(rp);
   const search = getSearchOverlay();
   const backTop = '<button type="button" class="back-top" id="backTop" aria-label="回到顶部" title="回到顶部">' + icon('up') + '</button>';
-  const footScripts = '<script src="' + rp + 'assets/js/posts-index.js"></script>\n' + '<script src="' + rp + 'assets/js/main.js"></script>';
+  const footScripts = '<script src="' + rp + 'assets/js/posts-index.js"></script>\n' + '<script src="' + rp + 'assets/js/gh-trending.js"></script>\n' + '<script src="' + rp + 'assets/js/main.js"></script>';
   return head + '<body class="' + bodyClass + '" data-root="' + rp + '">\n' + getBrandSprite() + '\n' + header + '\n' + '<main id="main">' + '\n' + main + '\n' + '</main>' + '\n' + footer + '\n' + search + '\n' + backTop + '\n' + '<div class="toast" id="toast" role="status" aria-live="polite"></div>\n' + footScripts + '\n</body>\n</html>\n';
 }
 
@@ -607,7 +652,7 @@ function getHome() {
 '      </div>',
 '      <ol class="gh-list" data-gh-board data-limit="5"><li class="gh-loading">正在获取 GitHub 本周新星…</li></ol>',
 '      <div class="panel-foot">',
-'        <span data-gh-note>数据来自 GitHub 公开接口 · 近 7 天新建仓库按 Star 排序</span>',
+'        <span data-gh-note>构建时抓取 GitHub 近 7 天新建仓库按 Star 排序的快照</span>',
 '        <a class="more-link" href="category/github.html">更多榜单解读 <span class="arr">→</span></a>',
 '      </div>',
 '    </div>',
@@ -684,8 +729,8 @@ function getCategoryPage(cat) {
 '      </div>',
 '      <ol class="gh-list gh-list-wide" data-gh-board data-limit="10"><li class="gh-loading">正在获取 GitHub 本周新星…</li></ol>',
 '      <div class="panel-foot">',
-'        <span data-gh-note>数据来自 GitHub 公开接口 · 近 7 天新建仓库按 Star 排序</span>',
-'        <span>未登录接口有频率限制，加载失败会自动切换为编辑精选</span>',
+'        <span data-gh-note>构建时抓取 GitHub 近 7 天新建仓库按 Star 排序的快照</span>',
+'        <span>构建时抓取快照，获取失败会自动切换为编辑精选</span>',
 '      </div>',
 '    </div>',
 '  </div>',
@@ -729,6 +774,24 @@ function getCategoryPage(cat) {
   return buildPage(cat.name, desc, '../', 'category/' + cat.id + '.html', 'website', cat.id, 'page-category', main);
 }
 
+// ---------------- 相关文章：同分类 + 标签重合打分 ----------------
+function relatedPosts(post, n) {
+  const myTags = new Set(post.tags || []);
+  const scored = posts
+    .filter(p => p.slug !== post.slug)
+    .map(p => {
+      let score = 0;
+      if (p.category === post.category) score += 2;
+      let overlap = 0;
+      for (const t of (p.tags || [])) if (myTags.has(t)) overlap++;
+      score += overlap;
+      return { p, score };
+    })
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score || String(b.p.date).localeCompare(String(a.p.date)));
+  return scored.slice(0, n).map(x => x.p);
+}
+
 // ---------------- 文章页 ----------------
 function getPostPage(post) {
   let idx = 0;
@@ -755,7 +818,7 @@ function getPostPage(post) {
   }
   pager += '</nav>';
 
-  const related = posts.filter(p => p.category === post.category && p.slug !== post.slug).slice(0, 3);
+  const related = relatedPosts(post, 3);
   let relatedHtml = '';
   if (related.length) {
     let rcards = '';
@@ -976,7 +1039,7 @@ function getDisclaimer() {
 '      <ul>',
 '        <li><strong>不收集个人信息：</strong>本站为纯静态网站，没有注册登录、评论系统，也不会要求你填写任何个人信息。</li>',
 '        <li><strong>本地存储：</strong>页面上的「复制」、搜索、筛选等功能全部在你的浏览器本地完成，不会向本站服务器发送数据。</li>',
-'        <li><strong>第三方接口：</strong>首页与 GitHub 热榜板块会直接请求 GitHub 公开接口获取数据，该请求由你的浏览器发出并受 GitHub 隐私政策约束。</li>',
+'        <li><strong>第三方接口：</strong>GitHub 热榜在站点构建时由服务端抓取一次并生成静态快照，访客浏览器不会直接请求 GitHub；构建失败时回退到编辑精选。</li>',
 '        <li><strong>托管日志：</strong>站点托管平台可能按行业惯例记录访问日志（如 IP、浏览器类型），本站不主动分析或出售这些数据。</li>',
 '      </ul>',
 '',
@@ -1030,9 +1093,12 @@ function copyDir(src, dest) {
   }
 }
 
-if (fs.existsSync(dist)) fs.rmSync(dist, { recursive: true, force: true });
-fs.mkdirSync(dist, { recursive: true });
-copyDir(path.join(root, 'assets'), path.join(dist, 'assets'));
+async function main() {
+  const ghSnapshot = await fetchGhSnapshot();
+
+  if (fs.existsSync(dist)) fs.rmSync(dist, { recursive: true, force: true });
+  fs.mkdirSync(dist, { recursive: true });
+  copyDir(path.join(root, 'assets'), path.join(dist, 'assets'));
 
 write(path.join(dist, 'index.html'), getHome());
 write(path.join(dist, 'archive.html'), getArchive());
@@ -1059,6 +1125,9 @@ for (const p of posts) {
 idx += items.join(',\n') + '\n];\n';
 write(path.join(dist, 'assets', 'js', 'posts-index.js'), idx);
 
+// GitHub 热榜快照（构建期生成，前端直接渲染，不再浏览器直连接口）
+write(path.join(dist, 'assets', 'js', 'gh-trending.js'), 'window.SITE_GH = ' + JSON.stringify(ghSnapshot) + ';\n');
+
 // robots.txt
 write(path.join(dist, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + site.url.replace(/\/$/, '') + '/sitemap.xml\n');
 
@@ -1084,3 +1153,5 @@ countFiles(dist);
 const htmlCount = posts.length + cats.length + 5;
 console.log('生成完成: ' + dist);
 console.log('页面文件: ' + htmlCount + ' 个, 总文件: ' + fileCount + ' 个');
+}
+main();
