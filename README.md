@@ -105,7 +105,7 @@ excerpt: "列表页与文章页展示的摘要。"
 
 ## 五、部署（Netlify 连接仓库）
 
-- 仓库：GitHub 公开仓库 `Junyi413/shenjiblog134`。
+- 仓库：GitHub 公开仓库 `junyi413/shenjiblog134`（main 分支）。
 - Netlify 构建命令：`npm run build`；发布目录：`dist`。
 - 自定义域名 `blog134.cc.cd`，HTTPS 由 Netlify 自动签发。
 
