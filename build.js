@@ -426,6 +426,7 @@ function getPostCard(post, rp, reveal) {
   const tpl = [
 '<article class="{{CLS}}" data-cat="{{CATID}}">',
 '  <a class="card-cover cat-{{CATID}}" href="{{URL}}" tabindex="-1" aria-hidden="true">',
+'    <img class="cover-img" src="{{COVER}}" alt="" loading="lazy">',
 '    <span class="cover-glyph">{{GLYPH}}</span>',
 '    <span class="cover-en">{{CATEN}}</span>',
 '    <span class="cover-ico">{{ICON}}</span>',
@@ -442,8 +443,10 @@ function getPostCard(post, rp, reveal) {
 '  </div>',
 '</article>'
   ].join('\n');
+  const cover = rp + 'assets/img/covers/' + post.category + '.jpg';
   return tpl
     .replace(/{{CLS}}/g, cls).replace(/{{CATID}}/g, post.category).replace(/{{URL}}/g, url)
+    .replace(/{{COVER}}/g, esc(cover))
     .replace(/{{GLYPH}}/g, esc(c.glyph)).replace(/{{CATEN}}/g, esc(c.en)).replace(/{{ICON}}/g, esc(c.icon))
     .replace(/{{CATNAME}}/g, esc(c.name)).replace(/{{DATE}}/g, post.date).replace(/{{TITLE}}/g, esc(post.title))
     .replace(/{{EXCERPT}}/g, esc(post.excerpt)).replace(/{{CLOCK}}/g, icon('clock')).replace(/{{READ}}/g, esc(post.read)).replace(/{{TAGS}}/g, tags);
@@ -847,6 +850,7 @@ function getPostPage(post) {
 '        <span>发布于 {{DATE}}</span>',
 '      </div>',
 '      <div class="post-tags">{{TAGS}}</div>',
+'      <figure class="post-cover"><img src="../assets/img/covers/{{CATID}}.jpg" alt="{{CATNAME}} 配图" loading="lazy"></figure>',
 '    </div>',
 '  </header>',
 '  <div class="container post-layout">',
