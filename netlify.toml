@@ -1,0 +1,16 @@
+# Netlify 构建配置：关联 GitHub 仓库后，Netlify 在构建机执行下面的命令并发布 dist 目录
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Decap CMS 后台：把不带斜杠的 /admin 指向后台首页（SPA 兼容）
+[[redirects]]
+  from = "/admin"
+  to = "/admin/index.html"
+  status = 200
+
+# 后台目录不被搜索引擎收录
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+  X-Robots-Tag = "noindex, nofollow"
