@@ -1,3 +1,94 @@
 {
-  "tools": []
+  "tools": [
+    {
+      "id": "sharex",
+      "name": "ShareX",
+      "en": "SCREENSHOT",
+      "glyph": "截",
+      "tag": "截图录屏",
+      "desc": "免费开源的 Windows 截图与录屏工具，长截图、贴图、取色、钉图一体完成，无广告、无会员限制。",
+      "href": "https://github.com/ShareX/ShareX"
+    },
+    {
+      "id": "files",
+      "name": "Files",
+      "en": "FILE MANAGER",
+      "glyph": "文",
+      "tag": "文件管理",
+      "desc": "现代多标签 Windows 文件管理器，支持标签页、双栏与暗色主题，可作为系统自带资源管理器的替代。",
+      "href": "https://github.com/files-community/Files"
+    },
+    {
+      "id": "hoppscotch",
+      "name": "Hoppscotch",
+      "en": "API DEBUG",
+      "glyph": "调",
+      "tag": "开发者工具",
+      "desc": "开源的 API 调试工作台，发请求、看响应、存接口集合都在一个界面里，可离线使用或自托管，可替代 Postman。",
+      "href": "https://github.com/hoppscotch/hoppscotch"
+    },
+    {
+      "id": "anything-llm",
+      "name": "AnythingLLM",
+      "en": "LOCAL RAG",
+      "glyph": "库",
+      "tag": "本地 AI",
+      "desc": "本地优先的知识库助手，上传自己的文档后基于资料问答，可对接多种本地模型，数据不必先上传到第三方云端。",
+      "href": "https://github.com/Mintplex-Labs/anything-llm"
+    },
+    {
+      "id": "localai",
+      "name": "LocalAI",
+      "en": "LOCAL AI",
+      "glyph": "模",
+      "tag": "本地 AI",
+      "desc": "开源模型推理引擎，可在自己机器上运行对话、视觉、语音等类型的模型，接口兼容主流调用方式，不依赖外部云端。",
+      "href": "https://github.com/mudler/LocalAI"
+    },
+    {
+      "id": "librechat",
+      "name": "LibreChat",
+      "en": "SELF-HOSTED CHAT",
+      "glyph": "聊",
+      "tag": "自托管 AI",
+      "desc": "开源自托管对话界面，可聚合多家在线模型与本地模型，界面接近主流聊天工具，支持自建账号与会话管理。",
+      "href": "https://github.com/LibreChat-AI/LibreChat"
+    },
+    {
+      "id": "khoj",
+      "name": "Khoj",
+      "en": "PRIVATE BRAIN",
+      "glyph": "脑",
+      "tag": "AI 笔记",
+      "desc": "私有 AI 第二大脑，可检索本地文档与网页内容，支持定时自动化和自定义助手，适合把零散资料整理成可问答的知识库。",
+      "href": "https://github.com/khoj-ai/khoj"
+    },
+    {
+      "id": "chat2db",
+      "name": "Chat2DB",
+      "en": "DATABASE CLIENT",
+      "glyph": "数",
+      "tag": "开发者工具",
+      "desc": "本地优先的跨平台数据库客户端，SQL 编辑与查询结果可视化，并带 AI 辅助写 SQL，适合日常查表与脚本调试。",
+      "href": "https://github.com/OtterMind/Chat2DB"
+    },
+    {
+      "id": "yazi",
+      "name": "Yazi",
+      "en": "TERMINAL",
+      "glyph": "终",
+      "tag": "终端工具",
+      "desc": "用 Rust 编写的极速终端文件管理器，基于异步 IO，插件化设计，适合习惯命令行、追求操作效率的用户。",
+      "href": "https://github.com/sxyazi/yazi"
+    },
+    {
+      "id": "openhands",
+      "name": "OpenHands",
+      "en": "AI DEV",
+      "glyph": "码",
+      "tag": "AI 编程",
+      "desc": "开源的 AI 软件开发代理，可在隔离容器里阅读代码、修改代码并跑测试，支持自托管，适合想体验 AI 结对编程的开发者。",
+      "href": "https://github.com/OpenHands/OpenHands"
+    }
+  ]
 }
