@@ -1,0 +1,20 @@
+# 构建产物
+dist/
+
+# 依赖（本项目零 npm 依赖，预留）
+node_modules/
+
+# 系统 / 编辑器
+Thumbs.db
+.DS_Store
+*.log
+.vscode/
+.idea/
+
+# 本地密钥（仓库内不得存放）
+.env
+.env.*
+*.key
+
+# 内部部署备忘（不入库）
+_deploy/

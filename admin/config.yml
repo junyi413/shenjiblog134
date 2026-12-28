@@ -1,0 +1,169 @@
+backend:
+  name: git-gateway
+  branch: main
+
+locale: zh_CN
+publish_mode: simple
+media_folder: assets/img
+public_folder: /assets/img
+site_url: https://blog134.cc.cd
+display_url: https://blog134.cc.cd
+
+collections:
+  # ---------------- 文章 ----------------
+  - name: posts
+    label: 文章
+    label_singular: 文章
+    folder: content/posts
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    create: true
+    delete: true
+    editor:
+      preview: true
+    fields:
+      - label: 链接别名（slug）
+        name: slug
+        widget: string
+        hint: "英文、数字与连字符，决定文章地址，创建后不要修改"
+        required: true
+      - label: 标题
+        name: title
+        widget: string
+        required: true
+      - label: 分类
+        name: category
+        widget: select
+        required: true
+        options:
+          - { label: 资源分享, value: resources }
+          - { label: 工具, value: tools }
+          - { label: 教程, value: tutorials }
+          - { label: 玄学, value: metaphysics }
+          - { label: GitHub热榜, value: github }
+      - label: 发布日期
+        name: date
+        widget: date
+        format: YYYY-MM-DD
+        date_format: YYYY-MM-DD
+        required: true
+      - label: 阅读时长
+        name: read
+        widget: string
+        default: "6 分钟"
+      - label: 标签
+        name: tags
+        widget: list
+        default: []
+      - label: 摘要
+        name: excerpt
+        widget: text
+        required: true
+      - label: 正文
+        name: body
+        widget: markdown
+        required: true
+
+  # ---------------- 站点设置（含分类 / 联系方式 / 广告位 / 更多站点） ----------------
+  - name: site
+    label: 站点设置
+    file: content/site.json
+    fields:
+      - label: 站点名称
+        name: name
+        widget: string
+      - label: 短名
+        name: shortName
+        widget: string
+      - label: 英文名
+        name: en
+        widget: string
+      - label: 标语
+        name: tagline
+        widget: string
+      - label: 站点描述
+        name: description
+        widget: text
+      - label: 作者
+        name: author
+        widget: string
+      - label: 站点地址
+        name: url
+        widget: string
+        hint: "正式域名，不带末尾斜杠"
+      - label: 起始年份
+        name: startYear
+        widget: number
+      - label: 板块分类
+        name: categories
+        widget: list
+        fields:
+          - { label: 标识, name: id, widget: string }
+          - { label: 名称, name: name, widget: string }
+          - { label: 英文小字, name: en, widget: string }
+          - { label: 图标符号, name: icon, widget: string }
+          - { label: 单字图标, name: glyph, widget: string }
+          - { label: 描述, name: desc, widget: text }
+      - label: 联系方式
+        name: contacts
+        widget: list
+        fields:
+          - { label: 标识, name: id, widget: string }
+          - { label: 中文名, name: label, widget: string }
+          - { label: 英文小字, name: en, widget: string }
+          - { label: 展示值, name: value, widget: string }
+          - { label: 链接地址, name: href, widget: string }
+          - { label: 复制值（留空则不显示复制按钮）, name: copy, widget: string, required: false }
+          - { label: 动作提示, name: hint, widget: string }
+          - { label: 按钮文字, name: cta, widget: string }
+          - { label: 说明文字, name: note, widget: text }
+      - label: 推广广告位（LocModel）
+        name: promos
+        widget: list
+        fields:
+          - { label: 标识, name: id, widget: string }
+          - { label: 启用, name: on, widget: boolean, default: true }
+          - { label: 广告标识胶囊, name: badge, widget: string }
+          - { label: 英文标签, name: label, widget: string }
+          - { label: 名称, name: name, widget: string }
+          - { label: 副标题, name: subtitle, widget: string }
+          - { label: 描述, name: desc, widget: text }
+          - { label: 优惠码标题, name: codeLabel, widget: string }
+          - { label: 优惠码, name: code, widget: string }
+          - { label: 优惠说明, name: offer, widget: string }
+          - { label: 节省文案, name: save, widget: string }
+          - { label: 按钮文字, name: cta, widget: string }
+          - { label: 跳转链接, name: href, widget: string }
+          - { label: 披露小字, name: disclosure, widget: string }
+          - label: 适用板块
+            name: cats
+            widget: list
+      - label: 更多站点
+        name: sites
+        widget: list
+        fields:
+          - { label: 标识, name: id, widget: string }
+          - { label: 名称, name: name, widget: string }
+          - { label: 英文小字, name: en, widget: string }
+          - { label: 单字图标, name: glyph, widget: string }
+          - { label: 标签, name: tag, widget: string }
+          - { label: 描述, name: desc, widget: text }
+          - { label: 跳转链接, name: href, widget: string }
+
+  # ---------------- 工具清单 ----------------
+  - name: tools
+    label: 工具清单
+    file: content/tools.json
+    fields:
+      - label: 工具
+        name: tools
+        widget: list
+        fields:
+          - { label: 标识, name: id, widget: string }
+          - { label: 名称, name: name, widget: string }
+          - { label: 英文小字, name: en, widget: string }
+          - { label: 单字图标, name: glyph, widget: string }
+          - { label: 标签, name: tag, widget: string }
+          - { label: 描述, name: desc, widget: text }
+          - { label: 跳转链接, name: href, widget: string }
