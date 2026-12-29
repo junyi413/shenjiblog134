@@ -173,11 +173,17 @@
     {
       "id": "ziwei",
       "name": "观天象 · 见自身｜紫微法盘",
-      "en": "ZIWEI CHART",
+      "en": "ZIWEI CHART · AS ABOVE, SO WITHIN",
       "glyph": "紫",
       "tag": "紫微斗数",
       "desc": "紫微斗数法盘工具，可查看本命、大限、流年逐宫批语与星曜信息。仅供文化娱乐与个人参考。",
-      "href": "https://tianji55555.cc.cd/"
+      "href": "https://tianji55555.cc.cd/",
+      "featured": true,
+      "domain": "tianji55555.cc.cd",
+      "cover": "assets/img/featured-ziwei.jpg",
+      "longDesc": "以紫微斗数法盘为核心，把本命、大限、流年的逐宫批语与星曜排布集中在一屏里查看，配合「观天象 · 见自身」的东方星象视觉。内容从传统文化与趣味角度整理，仅供文化娱乐与个人参考，不构成占卜预测或任何决策建议。",
+      "points": ["本命 · 大限 · 流年逐宫批语", "星曜与宫位排布一屏看全", "「观天象 · 见自身」东方星象界面"],
+      "cta": "打开紫微法盘"
     }
   ]
 }
