@@ -88,11 +88,11 @@
       "label": "小红书",
       "en": "XIAOHONGSHU",
       "value": "JY0000413",
-      "href": "https://www.xiaohongshu.com/search_result?keyword=JY0000413",
+      "href": "https://xhslink.com/o/397NE2SSDTY",
       "copy": "JY0000413",
-      "hint": "打开小红书搜索",
+      "hint": "打开主页",
       "cta": "打开小红书",
-      "note": "点击打开小红书网页版并搜索该小红书号（部分情况需登录）；在 App 内直接搜索 JY0000413 更稳。"
+      "note": "点击跳转小红书主页分享链接（网页版可能需要登录）；也可以复制小红书号 JY0000413 在 App 内搜索。"
     },
     {
       "id": "whatsapp",
