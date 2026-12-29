@@ -2415,3 +2415,28 @@ a.pager-link:hover b { color: var(--gold-2); }
   .site-name { font-size: 18px; }
   .footer-sites { padding: 12px 0; }
 }
+
+/* ---------- 文章内嵌音视频 ---------- */
+.prose-media {
+  margin: 26px 0;
+  padding: 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #121722, #0d1119);
+  border: 1px solid var(--line-soft);
+}
+.prose-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #000;
+}
+.prose-media figcaption {
+  margin-top: 10px;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--dim);
+}
