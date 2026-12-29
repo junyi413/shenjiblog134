@@ -17,11 +17,10 @@ excerpt: "很多人每月为各类 AI 插件与效率工具支付持续会员费
 <figure class="prose-media">
   <video controls preload="metadata" playsinline width="640" height="368" poster="../assets/img/covers/tutorials.jpg">
     <source src="../assets/video/zero-code-github-ai.mp4" type="video/mp4">
-    浏览器无法内嵌播放，请<a href="../assets/video/zero-code-github-ai.mp4" download>下载配套视频（35.7 MB）</a>观看。
+    当前浏览器不支持视频播放，请更换支持 HEVC 的浏览器。
   </video>
-  <figcaption>配套视频讲解 · 31 分 18 秒 · HEVC 编码；若浏览器不支持直接播放，可下载后用本地播放器打开。</figcaption>
+  <figcaption>配套视频讲解 · 31 分 18 秒</figcaption>
 </figure>
-<p><a href="../assets/video/zero-code-github-ai.mp4" download>下载配套视频（MP4 · 35.7 MB · 31 分 18 秒）</a></p>
 
 <h2>一、先分清 Git 和 GitHub</h2>
 <p>很多人卡在起步阶段，根源是把两个不同层面的东西混成了一件事：</p>
