@@ -541,8 +541,39 @@ function getHome() {
 
   const postCount = posts.length, catCount = cats.length, contactCount = contacts.length;
 
+  const featuredSite = sites.find(s => s.featured);
+  let featuredHtml = '';
+  if (featuredSite) {
+    const points = Array.isArray(featuredSite.points)
+      ? featuredSite.points.map(x => '<li>' + esc(x) + '</li>').join('')
+      : '';
+    const tpl = [
+'<a class="featured-site reveal" href="{{HREF}}" target="_blank" rel="noopener" aria-label="主推站点：{{NAME}}">',
+'  <div class="featured-site-media">',
+'    <img src="{{COVER}}" alt="{{NAME}} 主视觉" loading="lazy">',
+'    <span class="featured-badge">★ 主推站点 · FEATURED</span>',
+'  </div>',
+'  <div class="featured-site-body">',
+'    <span class="featured-eyebrow">{{EN}}</span>',
+'    <strong class="featured-name">{{NAME}}</strong>',
+'    <span class="featured-domain">{{DOMAIN}}</span>',
+'    <p class="featured-desc">{{LONGDESC}}</p>',
+'    <ul class="featured-points">{{POINTS}}</ul>',
+'    <span class="featured-cta">{{CTA}} <span class="arr">→</span></span>',
+'    <span class="featured-note">站外链接 · 新窗口打开</span>',
+'  </div>',
+'</a>'
+    ].join('\n');
+    featuredHtml = tpl
+      .replace(/{{HREF}}/g, esc(featuredSite.href)).replace(/{{NAME}}/g, esc(featuredSite.name))
+      .replace(/{{COVER}}/g, esc(featuredSite.cover || 'assets/img/og-cover.jpg'))
+      .replace(/{{EN}}/g, esc(featuredSite.en)).replace(/{{DOMAIN}}/g, esc(featuredSite.domain || ''))
+      .replace(/{{LONGDESC}}/g, esc(featuredSite.longDesc || featuredSite.desc))
+      .replace(/{{POINTS}}/g, points).replace(/{{CTA}}/g, esc(featuredSite.cta || '访问站点'));
+  }
+
   let siteCards = '';
-  for (const s of sites) {
+  for (const s of sites.filter(x => !x.featured)) {
     const tpl = [
 '<a class="site-card reveal" href="{{HREF}}" target="_blank" rel="noopener">',
 '  <span class="site-glyph" aria-hidden="true">{{GLYPH}}</span>',
@@ -567,11 +598,12 @@ function getHome() {
 '      <div><span class="sec-eyebrow">MORE SITES</span><h2>更多站点</h2></div>',
 '      <p class="section-sub">除了本站，这些地方也有我整理的内容</p>',
 '    </div>',
+'    {{FEATURED}}',
 '    <div class="site-grid">{{SITECARDS}}</div>',
 '  </div>',
 '</section>',
 ''
-    ].join('\n').replace(/{{SITECARDS}}/g, siteCards);
+    ].join('\n').replace(/{{FEATURED}}/g, featuredHtml).replace(/{{SITECARDS}}/g, siteCards);
   }
 
   let main = [

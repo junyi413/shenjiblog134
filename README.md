@@ -94,7 +94,7 @@ excerpt: "列表页与文章页展示的摘要。"
 - `categories`：板块定义（id / 名称 / 英文 / 图标 / 单字 / 描述）。
 - `contacts`：联系方式（id / 中文名 / 英文 / 展示值 / 链接 / 复制值 / 提示 / 按钮文字 / 说明）。
 - `promos`：推广广告位（如 LocModel），`on: false` 即整站下线。
-- `sites`：首页「更多站点」与页脚链接。
+- `sites`：首页「更多站点」与页脚链接。任一条设 `"featured": true` 即在首页「更多站点」顶部渲染大卡片（左图右文，含域名、详细说明、亮点列表与按钮）；可选字段 `domain`、`cover`（封面图路径）、`longDesc`、`points`、`cta`，同时需在后台 `admin/config.yml` 的 `sites` 字段中声明以便 CMS 保留。当前主推是 SHENJI-AI免费资源网。
 
 ## 四、后台（Decap CMS）
 

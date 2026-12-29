@@ -153,7 +153,13 @@
       "glyph": "资",
       "tag": "AI · 免费资源",
       "desc": "SHENJI 出品的 AI 与免费资源合集，持续整理好用的工具、教程与干货。",
-      "href": "https://shenji134.cc.cd/"
+      "href": "https://shenji134.cc.cd/",
+      "featured": true,
+      "domain": "shenji134.cc.cd",
+      "cover": "assets/img/og-cover.jpg",
+      "longDesc": "这是 SHENJI 的 AI 与免费资源专题站，把平时亲自筛过的开源工具、免费额度、AI 用法与上手教程集中放在一起，方便按分类直接找来用。适合想少踩坑、快速找到可用资源的人。",
+      "points": ["开源 AI 工具与实用软件合集", "免费资源与实际可用额度整理", "上手教程与避坑说明持续更新"],
+      "cta": "进入免费资源网"
     },
     {
       "id": "edu",

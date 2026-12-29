@@ -153,6 +153,12 @@ collections:
               - { label: 标签, name: tag, widget: string }
               - { label: 描述, name: desc, widget: text }
               - { label: 跳转链接, name: href, widget: string }
+              - { label: 设为主推大卡片, name: featured, widget: boolean, default: false }
+              - { label: 域名展示, name: domain, widget: string }
+              - { label: 主推封面图路径, name: cover, widget: string }
+              - { label: 主推详细说明, name: longDesc, widget: text }
+              - { label: 主推亮点列表, name: points, widget: list }
+              - { label: 主推按钮文字, name: cta, widget: string }
 
   # ---------------- 工具清单 ----------------
   - name: tools
